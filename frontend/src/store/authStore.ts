@@ -40,7 +40,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       // Clear old chat data before logging in
       useChatStore.getState().reset();
-      
+
       const data = await apiClient.login(email, password);
       localStorage.setItem("access_token", data.access_token);
       localStorage.setItem("refresh_token", data.refresh_token);

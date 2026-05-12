@@ -6,26 +6,43 @@ A modern, production-ready LLM-powered chatbot system with user authentication, 
 
 ### Prerequisites
 
-- Docker Desktop (Windows/Mac) or Docker Engine + Docker Compose (Linux)
-- At least 8GB RAM (16GB recommended)
-- 10GB free disk space
+Before starting, ensure you have:
+
+- **Docker Desktop** (Windows/Mac) or **Docker Engine + Docker Compose** (Linux)
+  - Windows: [Download Docker Desktop](https://www.docker.com/products/docker-desktop)
+  - Mac: [Download Docker Desktop](https://www.docker.com/products/docker-desktop)
+  - Linux: Install via package manager
+- **Minimum System Requirements**:
+  - 8GB RAM (16GB recommended)
+  - 10GB free disk space
+  - Internet connection (for downloading Docker images and AI model)
+
+**Verify Docker Installation:**
+```bash
+docker --version
+docker-compose --version
+```
 
 ### Installation
 
-1. **Clone the repository** (or create from scratch)
+1. **Clone the repository**
 
 ```bash
+git clone <repository-url>
 cd chatbot
 ```
 
-2. **Create environment file**
+2. **Create environment file** (Optional - default values work out of the box)
 
 ```bash
-# Copy example environment file
-cp .env.example .env
-
-# Edit .env and update SECRET_KEY (generate with: openssl rand -hex 32)
+# For production, create a .env file with custom settings
+echo "SECRET_KEY=your-generated-secret-key-here" > .env
+echo "DATABASE_URL=postgresql://pulsarchat:changeme123@postgres:5432/pulsarchat_db" >> .env
+echo "REDIS_URL=redis://redis:6379/0" >> .env
+echo "OLLAMA_BASE_URL=http://ollama:11434" >> .env
 ```
+
+**Note**: The application works with default settings. Only customize for production deployment.
 
 3. **Start all services**
 
@@ -33,18 +50,34 @@ cp .env.example .env
 docker-compose up -d
 ```
 
-4. **Download LLM model** (first time only)
+4. **Wait for services to start** (30-60 seconds)
 
 ```bash
-# Pull Llama 3.2 3B model (~2GB)
-docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
+# Check if all services are running
+docker-compose ps
 
-# Alternative models:
-# docker exec -it pulsarchat_ollama ollama pull phi3:mini
-# docker exec -it pulsarchat_ollama ollama pull mistral:7b
+# All services should show "Up" and "healthy"
 ```
 
-5. **Access the application**
+5. **Download LLM model** (first time only - ~2GB download)
+
+```bash
+# Pull Llama 3.2 3B model
+docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
+
+# This will take 5-10 minutes depending on your internet speed
+```
+
+**Alternative lightweight models:**
+```bash
+# Smaller model (~900MB) - faster but less capable
+docker exec -it pulsarchat_ollama ollama pull phi3:mini
+
+# Larger model (~4GB) - more capable but slower
+docker exec -it pulsarchat_ollama ollama pull mistral:7b
+```
+
+6. **Access the application**
 
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:8000
@@ -61,20 +94,88 @@ docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
 - ✅ RESTful API with FastAPI
 - ✅ PostgreSQL database
 - ✅ Redis caching
+ (all services)
+docker-compose logs -f
 
-## 🛠️ Technology Stack
+# View logs (specific service)
+docker-compose logs -f backend
+docker-compose logs -f frontend
+docker-compose logs -f ollama
 
-- **Frontend**: Next.js 14, TypeScript, Tailwind CSS
-- **Backend**: FastAPI, Python 3.11
-- **Database**: PostgreSQL 16, Redis 7
-- **AI**: Ollama with Llama 3.2
-- **Deployment**: Docker Compose
+# Restart specific service
+docker-compose restart backend
+docker-compose restart frontend
 
-## 📚 API Documentation
+# Stop all services
+docker-compose down
 
-Visit http://localhost:8000/docs for interactive API documentation (Swagger UI).
+# Stop and remove all data (database, chat history, etc.)
+docker-compose down -v
 
-## 🔧 Development Commands
+# Rebuild after code changes
+docker-compose build backend frontend
+docker-compose up -d
+```
+
+## 🐛 Troubleshooting
+
+### Services won't start
+
+```bash
+# Check Docker is running
+docker ps
+
+# Check logs for errors
+docker-compose logs
+
+# Restart Docker Desktop and try again
+```
+
+### Port already in use
+
+```bash
+# Check what's using the port
+# Windows: netstat -ano | findstr :3000
+# Linux/Mac: lsof -i :3000
+
+# Stop the conflicting process or change ports in docker-compose.yml
+```
+
+### Model download fails
+
+```bash
+# Check Ollama is running
+docker-compose ps ollama
+
+# Try pulling the model again
+docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
+
+# Check available space
+docker system df
+```
+
+### Chat responses not working
+
+```bash
+# Verify model is loaded
+docker exec -it pulsarchat_ollama ollama list
+
+# Should show llama3.2:3b in the list
+# If not, pull it again (step 5 above)
+```
+
+### Database connection errors
+
+```bash
+# Restart the database
+docker-compose restart postgres
+
+# Check database logs
+docker-compose logs postgres
+
+# Reset database (WARNING: deletes all data)
+docker-compose down -v
+docker-compose up -
 
 ```bash
 # View logs
@@ -95,19 +196,43 @@ docker-compose up -d --build
 
 ## 🧪 Testing
 
-### Backend
+See [MANUAL_TESTING.md](MANUAL_TESTING.md) for comprehensive manual testing guide covering all features.
 
+### Quick Test
+
+**Backend API:**
 ```bash
-docker exec -it pulsarchat_backend pytest
+curl http://localhost:8000/health
 ```
 
-### Frontend
-
+**Create Test User & Login:**
 ```bash
-docker exec -it pulsarchat_frontend npm test
+# Register
+curl -X POST http://localhost:8000/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","email":"test@example.com","password":"Test123","full_name":"Test User"}'
+
+# Login
+curl -X POST http://localhost:8000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"Test123"}'
 ```
 
-## 📖 Project Structure
+**Frontend Testing:**
+1. Open http://localhost:3000
+2. Sign up with new account
+3. Login and create a conversation
+4. Send a message and verify AI responds
+5. Logout and login again to verify history persists
+
+## 📖 Documentation
+
+- **[QUICKSTART.md](QUICKSTART.md)** - Quick setup guide for new installations
+- **[MANUAL_TESTING.md](MANUAL_TESTING.md)** - Comprehensive testing guide for all features
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** - System architecture and design decisions
+- **API Documentation** - http://localhost:8000/docs (Swagger UI)
+
+## 📁 Project Structure
 
 ```
 pulsarchat/

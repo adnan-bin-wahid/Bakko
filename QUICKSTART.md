@@ -1,78 +1,263 @@
 # PulsarChat - Quick Start Guide
 
-## Prerequisites
+## 🚀 For Fresh Installation on New Device
 
-- Docker Desktop (Windows/Mac) or Docker Engine (Linux)
-- At least 8GB RAM
+### Prerequisites Check
+
+Before starting, ensure you have:
+
+**1. Docker Installed:**
+```bash
+# Check Docker
+docker --version
+# Should show: Docker version 20.x.x or higher
+
+# Check Docker Compose
+docker-compose --version
+# Should show: Docker Compose version 2.x.x or higher
+```
+
+If not installed:
+- **Windows/Mac**: Download [Docker Desktop](https://www.docker.com/products/docker-desktop)
+- **Linux**: `sudo apt install docker.io docker-compose` (Ubuntu/Debian)
+
+**2. System Requirements:**
+- 8GB RAM minimum (16GB recommended)
 - 10GB free disk space
+- Internet connection
 
-## Quick Start (Windows)
+**3. Verify Docker is Running:**
+```bash
+docker ps
+# Should not show error
+```
 
-1. Open Command Prompt or PowerShell in the project directory
-2. Run the setup script:
+---
+
+## Quick Start (Automated Setup)
+
+### Windows
+
+1. **Clone/Download the project**
+   ```cmd
+   git clone <repository-url>
+   cd chatbot
+   ```
+
+2. **Run setup script**
    ```cmd
    setup.bat
    ```
 
-## Quick Start (Linux/Mac)
+### Linux/Mac
 
-1. Open Terminal in the project directory
-2. Make the setup script executable and run it:
+1. **Clone/Download the project**
+   ```bash
+   git clone <repository-url>
+   cd chatbot
+   ```
+
+2. **Run setup script**
    ```bash
    chmod +x setup.sh
    ./setup.sh
    ```
 
-## Manual Setup
+The setup script will:
+- Start all Docker containers
+- Wait for services to be ready
+- Download the AI model (llama3.2:3b - ~2GB)
+- Display access URLs
 
-If the automated setup doesn't work, follow these steps:
+---
 
-### 1. Start the services
+## Manual Setup (If Automated Fails)
+
+### Step 1: Start Services
 
 ```bash
 docker-compose up -d
 ```
 
-### 2. Wait for services to be ready (about 30 seconds)
+**Wait 30-60 seconds** for services to initialize.
 
-Check status:
+### Step 2: Verify Services are Running
 
 ```bash
 docker-compose ps
 ```
 
-### 3. Download the AI model
+**Expected Output:** All 5 services should show "Up" status:
+- pulsarchat_backend (Port 8000)
+- pulsarchat_frontend (Port 3000)  
+- pulsarchat_db (Port 5432)
+- pulsarchat_redis (Port 6379)
+- pulsarchat_ollama (Port 11434)
+
+### Step 3: Download AI Model
+
+**Important:** This step downloads ~2GB and is required for chat to work!
 
 ```bash
 docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
 ```
 
-### 4. Access the application
+**This takes 5-10 minutes depending on internet speed.**
 
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8000
-- API Documentation: http://localhost:8000/docs
+**Verify model is loaded:**
+```bash
+docker exec -it pulsarchat_ollama ollama list
+```
 
-## First Time Usage
+Should show:
+```
+NAME            ID              SIZE      MODIFIED
+llama3.2:3b     a80c4f17acd5    2.0 GB    X minutes ago
+```
+
+### Step 4: Access Application
+
+### Step 4: Access Application
+
+Open your browser to:
+- **Frontend (Main App)**: http://localhost:3000
+- **Backend API**: http://localhost:8000
+- **API Documentation**: http://localhost:8000/docs
+
+---
+
+## 👤 First Time Usage
+
+### Create Your Account
 
 1. Open http://localhost:3000
-2. Click "Sign up" to create a new account
-3. Fill in your details:
-   - Username (min 3 characters)
-   - Email
-   - Password (min 6 characters)
-   - Full Name (optional)
-4. After registration, log in with your email and password
-5. Start chatting with the AI!
+2. Click "Sign up" link
+3. Fill in registration form:
+   - **Username**: min 3 characters (e.g., "john_doe")
+   - **Email**: valid email format (e.g., "john@example.com")
+   - **Password**: min 6 characters (e.g., "SecurePass123")
+   - **Full Name**: optional (e.g., "John Doe")
+4. Click "Sign up" button
+5. **You will be redirected to login page**
 
-## Common Commands
+### Login & Start Chatting
 
-### View logs
+1. Enter your email and password
+2. Click "Sign in"
+3. You'll see the chat dashboard
+4. Click "New Conversation" or start typing
+5. Ask any question! Example: "What is artificial intelligence?"
+6. AI will respond in real-time (streaming)
+
+### Features to Try
+
+- ✅ Create multiple conversations
+- ✅ Continue previous conversations  
+- ✅ Logout and login to see history persists
+- ✅ Ask follow-up questions for context-aware responses
+
+---Services
 
 ```bash
-# All services
-docker-compose logs -f
+# Stop all containers
+docker-compose down
 
+# Stop and remove all data (database, conversations, etc.)
+docker-compose down -v
+```
+
+---
+
+## ⚠️ Troubleshooting
+
+### Services Won't Start
+
+```bash
+# Check if Docker is running
+docker ps
+
+# If error, restart Docker Desktop
+
+# Check for port conflicts
+# Windows: netstat -ano | findstr :3000
+# Linux/Mac: lsof -i :3000
+```
+
+### Can't Access Frontend
+
+1. Check container status: `docker-compose ps`
+2. All should show "Up"
+3. Try http://127.0.0.1:3000 instead
+4. Check logs: `docker-compose logs frontend`
+
+### AI Not Responding
+
+**Most common issue: Model not downloaded!**
+
+```bash
+# Check if model is loaded
+docker exec -it pulsarchat_ollama ollama list
+
+# If empty, pull the model
+docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
+
+# Restart backend
+docker-compose restart backend
+```
+
+### Login/Registration Fails
+
+```bash
+# Check backend logs
+docker-compose logs backend
+
+# Check database connection
+docker-compose ps postgres
+
+# Restart services
+docker-compose restart backend postgres
+```
+
+### Complete Reset (Nuclear Option)
+
+```bash
+# Stop everything
+docker-compose down -v
+
+# Remove all Docker data for this project
+docker system prune -f
+
+# Start fresh
+docker-compose up -d
+
+# Re-download model
+docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
+```
+
+---
+
+## 📚 Next Steps
+
+- **Full Testing**: See [MANUAL_TESTING.md](MANUAL_TESTING.md)
+- **Documentation**: See [README.md](README.md)
+- **Architecture**: See [ARCHITECTURE.md](ARCHITECTURE.md)
+
+---
+
+## 🎯 Quick Verification Checklist
+
+Use this to verify everything is working:
+
+- [ ] Docker is installed and running
+- [ ] All 5 containers show "Up" status
+- [ ] Ollama model is downloaded (check with `ollama list`)
+- [ ] Can access http://localhost:3000
+- [ ] Can create an account
+- [ ] Can login successfully
+- [ ] Can send a message and get AI response
+- [ ] Can logout and login to see history
+
+**If all checked ✅ - You're ready to go!**
 # Specific service
 docker-compose logs -f backend
 docker-compose logs -f frontend
