@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { apiClient } from "@/lib/api";
 import { extractErrorMessage } from "@/lib/errorHandler";
+import { useChatStore } from "./chatStore";
 
 interface User {
   id: number;
@@ -37,6 +38,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (email: string, password: string) => {
     set({ isLoading: true, error: null });
     try {
+      // Clear old chat data before logging in
+      useChatStore.getState().reset();
+      
       const data = await apiClient.login(email, password);
       localStorage.setItem("access_token", data.access_token);
       localStorage.setItem("refresh_token", data.refresh_token);
@@ -71,12 +75,15 @@ export const useAuthStore = create<AuthState>((set) => ({
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     set({ user: null, isAuthenticated: false });
+    // Clear chat state when logging out
+    useChatStore.getState().reset();
   },
 
   checkAuth: async () => {
     const token = localStorage.getItem("access_token");
     if (!token) {
       set({ isAuthenticated: false });
+      useChatStore.getState().reset();
       return;
     }
 
@@ -87,6 +94,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ isAuthenticated: false });
       localStorage.removeItem("access_token");
       localStorage.removeItem("refresh_token");
+      useChatStore.getState().reset();
     }
   },
 

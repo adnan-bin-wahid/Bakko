@@ -36,6 +36,7 @@ interface ChatState {
   addMessage: (message: Message) => void;
   updateLastMessage: (content: string) => void;
   clearMessages: () => void;
+  reset: () => void;
 }
 
 export const useChatStore = create<ChatState>((set, get) => ({
@@ -266,5 +267,16 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   clearMessages: () => {
     set({ messages: [], currentConversationId: null });
+  },
+
+  reset: () => {
+    set({
+      conversations: [],
+      currentConversationId: null,
+      messages: [],
+      isLoading: false,
+      isStreaming: false,
+      error: null,
+    });
   },
 }));
