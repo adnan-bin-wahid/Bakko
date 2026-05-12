@@ -17,18 +17,21 @@ Use this checklist when setting up PulsarChat on a new device to ensure everythi
 # Verify Docker is installed
 docker --version
 ```
+
 - [ ] Docker version 20.x.x or higher installed
 
 ```bash
 # Verify Docker Compose is installed
 docker-compose --version
 ```
+
 - [ ] Docker Compose version 2.x.x or higher installed
 
 ```bash
 # Verify Docker is running
 docker ps
 ```
+
 - [ ] Command runs without errors (shows empty list is OK)
 
 ---
@@ -49,11 +52,13 @@ cd chatbot
 ### Step 2: Run Setup Script
 
 **Windows:**
+
 ```cmd
 setup.bat
 ```
 
 **Linux/Mac:**
+
 ```bash
 chmod +x setup.sh
 ./setup.sh
@@ -70,6 +75,7 @@ docker-compose ps
 ```
 
 **Check each service:**
+
 - [ ] **pulsarchat_backend** - Status: Up, Port: 8000
 - [ ] **pulsarchat_frontend** - Status: Up, Port: 3000
 - [ ] **pulsarchat_db** - Status: Up, Port: 5432
@@ -89,6 +95,7 @@ docker exec -it pulsarchat_ollama ollama list
 - [ ] Has a "MODIFIED" timestamp
 
 **If model is NOT in list:**
+
 ```bash
 docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
 ```
@@ -104,6 +111,7 @@ curl http://localhost:8000/health
 ```
 
 **Expected Response:**
+
 ```json
 {
   "status": "healthy",
@@ -216,6 +224,7 @@ docker-compose logs frontend
 - [ ] No "failed to connect to database" errors
 
 **Common fixes:**
+
 - Restart Docker Desktop
 - Check ports 3000, 8000, 5432, 6379, 11434 are free
 - Run `docker-compose down` then `docker-compose up -d`
@@ -255,6 +264,7 @@ docker-compose logs ollama
 ```
 
 **If model not loaded:**
+
 ```bash
 docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
 docker-compose restart backend
@@ -292,7 +302,8 @@ sudo docker-compose up -d
 8. [ ] Can logout and login again
 9. [ ] Previous messages still visible
 
-**Result:** 
+**Result:**
+
 - ✅ **All checks passed** = Ready to use!
 - ❌ **Some checks failed** = See Troubleshooting section above
 

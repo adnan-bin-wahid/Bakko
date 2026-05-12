@@ -7,6 +7,7 @@
 Before starting, ensure you have:
 
 **1. Docker Installed:**
+
 ```bash
 # Check Docker
 docker --version
@@ -18,15 +19,18 @@ docker-compose --version
 ```
 
 If not installed:
+
 - **Windows/Mac**: Download [Docker Desktop](https://www.docker.com/products/docker-desktop)
 - **Linux**: `sudo apt install docker.io docker-compose` (Ubuntu/Debian)
 
 **2. System Requirements:**
+
 - 8GB RAM minimum (16GB recommended)
 - 10GB free disk space
 - Internet connection
 
 **3. Verify Docker is Running:**
+
 ```bash
 docker ps
 # Should not show error
@@ -39,6 +43,7 @@ docker ps
 ### Windows
 
 1. **Clone/Download the project**
+
    ```cmd
    git clone <repository-url>
    cd chatbot
@@ -52,6 +57,7 @@ docker ps
 ### Linux/Mac
 
 1. **Clone/Download the project**
+
    ```bash
    git clone <repository-url>
    cd chatbot
@@ -64,6 +70,7 @@ docker ps
    ```
 
 The setup script will:
+
 - Start all Docker containers
 - Wait for services to be ready
 - Download the AI model (llama3.2:3b - ~2GB)
@@ -88,8 +95,9 @@ docker-compose ps
 ```
 
 **Expected Output:** All 5 services should show "Up" status:
+
 - pulsarchat_backend (Port 8000)
-- pulsarchat_frontend (Port 3000)  
+- pulsarchat_frontend (Port 3000)
 - pulsarchat_db (Port 5432)
 - pulsarchat_redis (Port 6379)
 - pulsarchat_ollama (Port 11434)
@@ -105,11 +113,13 @@ docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
 **This takes 5-10 minutes depending on internet speed.**
 
 **Verify model is loaded:**
+
 ```bash
 docker exec -it pulsarchat_ollama ollama list
 ```
 
 Should show:
+
 ```
 NAME            ID              SIZE      MODIFIED
 llama3.2:3b     a80c4f17acd5    2.0 GB    X minutes ago
@@ -120,6 +130,7 @@ llama3.2:3b     a80c4f17acd5    2.0 GB    X minutes ago
 ### Step 4: Access Application
 
 Open your browser to:
+
 - **Frontend (Main App)**: http://localhost:3000
 - **Backend API**: http://localhost:8000
 - **API Documentation**: http://localhost:8000/docs
@@ -152,7 +163,7 @@ Open your browser to:
 ### Features to Try
 
 - ✅ Create multiple conversations
-- ✅ Continue previous conversations  
+- ✅ Continue previous conversations
 - ✅ Logout and login to see history persists
 - ✅ Ask follow-up questions for context-aware responses
 
@@ -258,10 +269,13 @@ Use this to verify everything is working:
 - [ ] Can logout and login to see history
 
 **If all checked ✅ - You're ready to go!**
+
 # Specific service
+
 docker-compose logs -f backend
 docker-compose logs -f frontend
-```
+
+````
 
 ### Restart services
 
@@ -271,7 +285,7 @@ docker-compose restart
 
 # Specific service
 docker-compose restart backend
-```
+````
 
 ### Stop services
 

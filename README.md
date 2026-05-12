@@ -18,6 +18,7 @@ Before starting, ensure you have:
   - Internet connection (for downloading Docker images and AI model)
 
 **Verify Docker Installation:**
+
 ```bash
 docker --version
 docker-compose --version
@@ -69,6 +70,7 @@ docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
 ```
 
 **Alternative lightweight models:**
+
 ```bash
 # Smaller model (~900MB) - faster but less capable
 docker exec -it pulsarchat_ollama ollama pull phi3:mini
@@ -94,28 +96,34 @@ docker exec -it pulsarchat_ollama ollama pull mistral:7b
 - ✅ RESTful API with FastAPI
 - ✅ PostgreSQL database
 - ✅ Redis caching
- (all services)
-docker-compose logs -f
+  (all services)
+  docker-compose logs -f
 
 # View logs (specific service)
+
 docker-compose logs -f backend
 docker-compose logs -f frontend
 docker-compose logs -f ollama
 
 # Restart specific service
+
 docker-compose restart backend
 docker-compose restart frontend
 
 # Stop all services
+
 docker-compose down
 
 # Stop and remove all data (database, chat history, etc.)
+
 docker-compose down -v
 
 # Rebuild after code changes
+
 docker-compose build backend frontend
 docker-compose up -d
-```
+
+````
 
 ## 🐛 Troubleshooting
 
@@ -129,7 +137,7 @@ docker ps
 docker-compose logs
 
 # Restart Docker Desktop and try again
-```
+````
 
 ### Port already in use
 
@@ -166,7 +174,7 @@ docker exec -it pulsarchat_ollama ollama list
 
 ### Database connection errors
 
-```bash
+````bash
 # Restart the database
 docker-compose restart postgres
 
@@ -192,7 +200,7 @@ docker-compose down -v
 
 # Rebuild services
 docker-compose up -d --build
-```
+````
 
 ## 🧪 Testing
 
@@ -201,11 +209,13 @@ See [MANUAL_TESTING.md](MANUAL_TESTING.md) for comprehensive manual testing guid
 ### Quick Test
 
 **Backend API:**
+
 ```bash
 curl http://localhost:8000/health
 ```
 
 **Create Test User & Login:**
+
 ```bash
 # Register
 curl -X POST http://localhost:8000/api/v1/auth/register \
@@ -219,6 +229,7 @@ curl -X POST http://localhost:8000/api/v1/auth/login \
 ```
 
 **Frontend Testing:**
+
 1. Open http://localhost:3000
 2. Sign up with new account
 3. Login and create a conversation

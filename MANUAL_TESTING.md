@@ -5,6 +5,7 @@ This document provides step-by-step instructions to manually test all functional
 ## 🎯 Testing Objectives
 
 Verify the following features work correctly:
+
 1. **Login-based Authentication** - Users must sign in to access the chatbot
 2. **LLM-Powered Chat** - Users can ask questions and receive AI-generated responses
 3. **Chat History Storage** - All conversations are saved per user account
@@ -23,6 +24,7 @@ docker-compose ps
 ```
 
 **Expected Output:**
+
 - All 5 services should show status "Up" and "healthy"
 - Backend: Port 8000
 - Frontend: Port 3000
@@ -38,6 +40,7 @@ docker exec -it pulsarchat_ollama ollama list
 ```
 
 **Expected Output:**
+
 ```
 NAME            ID              SIZE      MODIFIED
 llama3.2:3b     a80c4f17acd5    2.0 GB    X minutes ago
@@ -46,11 +49,13 @@ llama3.2:3b     a80c4f17acd5    2.0 GB    X minutes ago
 ### 3. Check Health Endpoints
 
 **Backend Health:**
+
 ```bash
 curl http://localhost:8000/health
 ```
 
 **Expected Response:**
+
 ```json
 {
   "status": "healthy",
@@ -60,6 +65,7 @@ curl http://localhost:8000/health
 ```
 
 **Frontend Access:**
+
 - Open browser to http://localhost:3000
 - Should see PulsarChat login page
 
@@ -74,6 +80,7 @@ curl http://localhost:8000/health
 **Objective:** Verify new users can create an account
 
 **Steps:**
+
 1. Open http://localhost:3000 in browser
 2. Click "Sign up" link
 3. Fill in the registration form:
@@ -84,6 +91,7 @@ curl http://localhost:8000/health
 4. Click "Sign up" button
 
 **Expected Result:**
+
 - ✅ Registration successful message appears
 - ✅ User is NOT automatically logged in
 - ✅ Redirected to login page
@@ -98,6 +106,7 @@ curl http://localhost:8000/health
 **Objective:** Verify registered users can log in
 
 **Steps:**
+
 1. From login page at http://localhost:3000/login
 2. Enter credentials:
    - Email: `testuser1@example.com`
@@ -105,6 +114,7 @@ curl http://localhost:8000/health
 3. Click "Sign in" button
 
 **Expected Result:**
+
 - ✅ Login successful
 - ✅ Redirected to chat dashboard (http://localhost:3000/chat)
 - ✅ User sees empty conversation list (first time)
@@ -119,6 +129,7 @@ curl http://localhost:8000/health
 **Objective:** Verify system rejects invalid credentials
 
 **Test 1.3a - Wrong Password:**
+
 1. Go to login page
 2. Enter:
    - Email: `testuser1@example.com`
@@ -126,11 +137,13 @@ curl http://localhost:8000/health
 3. Click "Sign in"
 
 **Expected Result:**
+
 - ❌ Login fails
 - ✅ Error message: "Invalid credentials" or similar
 - ✅ User remains on login page
 
 **Test 1.3b - Non-existent User:**
+
 1. Go to login page
 2. Enter:
    - Email: `nonexistent@example.com`
@@ -138,6 +151,7 @@ curl http://localhost:8000/health
 3. Click "Sign in"
 
 **Expected Result:**
+
 - ❌ Login fails
 - ✅ Error message displayed
 - ✅ User remains on login page
@@ -151,10 +165,12 @@ curl http://localhost:8000/health
 **Objective:** Verify chat interface is protected and requires authentication
 
 **Steps:**
+
 1. Open new incognito/private browser window
 2. Try to access http://localhost:3000/chat directly (without logging in)
 
 **Expected Result:**
+
 - ✅ Access denied
 - ✅ Automatically redirected to login page
 - ✅ Cannot access chat interface without valid authentication
@@ -172,11 +188,13 @@ curl http://localhost:8000/health
 **Pre-requisite:** User must be logged in (complete Test 1.2)
 
 **Steps:**
+
 1. From chat dashboard, click "New Conversation" or start typing
 2. Enter message: `Hello! What is artificial intelligence?`
 3. Press Enter or click Send button
 
 **Expected Result:**
+
 - ✅ Message appears in chat interface immediately
 - ✅ "Typing..." indicator shows AI is generating response
 - ✅ AI response starts streaming in real-time (word by word)
@@ -184,7 +202,8 @@ curl http://localhost:8000/health
 - ✅ Response is relevant to the question about AI
 - ✅ Conversation is automatically saved with title "New Conversation" or similar
 
-**Pass Criteria:** 
+**Pass Criteria:**
+
 - User message sent successfully
 - AI generates and displays response
 - No error messages
@@ -198,12 +217,14 @@ curl http://localhost:8000/health
 **Pre-requisite:** Complete Test 2.1
 
 **Steps:**
+
 1. In the same conversation, send: `Can you explain it in simpler terms?`
 2. Wait for response
 3. Send: `Give me a real-world example`
 4. Wait for response
 
 **Expected Result:**
+
 - ✅ Each message gets a response
 - ✅ AI responses reference previous messages (shows context awareness)
 - ✅ All messages appear in chronological order
@@ -219,6 +240,7 @@ curl http://localhost:8000/health
 **Objective:** Verify users can create multiple separate conversations
 
 **Steps:**
+
 1. Click "New Conversation" button
 2. Send message: `What is machine learning?`
 3. Wait for response
@@ -227,6 +249,7 @@ curl http://localhost:8000/health
 6. Wait for response
 
 **Expected Result:**
+
 - ✅ Three separate conversations visible in sidebar
 - ✅ Each conversation maintains its own history
 - ✅ Switching between conversations shows correct messages
@@ -242,10 +265,12 @@ curl http://localhost:8000/health
 **Objective:** Verify real-time streaming of AI responses
 
 **Steps:**
+
 1. Send a message that requires a long response: `Write a detailed explanation of how computers work`
 2. Observe the response as it appears
 
 **Expected Result:**
+
 - ✅ Response appears incrementally (word by word or phrase by phrase)
 - ✅ No waiting for complete response before display begins
 - ✅ Smooth streaming without interruptions
@@ -263,11 +288,13 @@ curl http://localhost:8000/health
 **Objective:** Verify conversations are saved during active session
 
 **Steps:**
+
 1. While logged in, note the number of conversations and their messages
 2. Navigate away from chat page (click browser back or type a different URL)
 3. Navigate back to http://localhost:3000/chat
 
 **Expected Result:**
+
 - ✅ All conversations still visible in sidebar
 - ✅ All messages in each conversation preserved
 - ✅ No data loss during navigation
@@ -282,6 +309,7 @@ curl http://localhost:8000/health
 **Objective:** Verify conversations are saved to database after logout
 
 **Steps:**
+
 1. While logged in as `testuser1@example.com`, note all conversations and messages
 2. Click "Logout" button
 3. Verify redirected to login page
@@ -290,6 +318,7 @@ curl http://localhost:8000/health
    - Password: `SecurePass123`
 
 **Expected Result:**
+
 - ✅ All previous conversations appear in sidebar
 - ✅ All messages in each conversation are intact
 - ✅ Conversation order preserved
@@ -305,6 +334,7 @@ curl http://localhost:8000/health
 **Objective:** Verify each user sees only their own conversations
 
 **Steps:**
+
 1. While logged in as `testuser1@example.com`, note the conversations
 2. Logout
 3. Register a new user:
@@ -318,6 +348,7 @@ curl http://localhost:8000/health
 7. Login back as `testuser1@example.com`
 
 **Expected Result:**
+
 - ✅ User 2 starts with empty conversation list (no access to User 1's data)
 - ✅ User 2 can create their own conversations
 - ✅ When User 1 logs back in, only User 1's conversations are visible
@@ -333,6 +364,7 @@ curl http://localhost:8000/health
 **Objective:** Verify data is actually stored in database, not just memory
 
 **Steps:**
+
 1. Login and create a conversation with several messages
 2. Note the conversation details
 3. Stop all containers: `docker-compose down`
@@ -341,6 +373,7 @@ curl http://localhost:8000/health
 6. Login with same credentials
 
 **Expected Result:**
+
 - ✅ All conversations restored after system restart
 - ✅ All messages intact
 - ✅ No data loss despite container restart
@@ -359,6 +392,7 @@ curl http://localhost:8000/health
 **Steps:**
 
 **Phase 1 - Registration & First Use:**
+
 1. Open http://localhost:3000
 2. Click "Sign up"
 3. Register user:
@@ -371,17 +405,10 @@ curl http://localhost:8000/health
 7. Send follow-up in first conversation: `What's the population?`
 8. Logout
 
-**Phase 2 - Return User Experience:**
-9. Close browser completely
-10. Reopen browser and go to http://localhost:3000
-11. Login as `e2e@example.com`
-12. Verify both conversations are visible
-13. Click on first conversation
-14. Verify all messages are present
-15. Send new message: `Tell me about French culture`
-16. Verify response received
+**Phase 2 - Return User Experience:** 9. Close browser completely 10. Reopen browser and go to http://localhost:3000 11. Login as `e2e@example.com` 12. Verify both conversations are visible 13. Click on first conversation 14. Verify all messages are present 15. Send new message: `Tell me about French culture` 16. Verify response received
 
 **Expected Result:**
+
 - ✅ Complete signup → login → chat → logout → login → history workflow works
 - ✅ All conversations preserved across sessions
 - ✅ Can seamlessly continue previous conversations
@@ -397,6 +424,7 @@ curl http://localhost:8000/health
 **Objective:** Verify users can manage their conversations
 
 **Steps:**
+
 1. Login to account with multiple conversations
 2. Test conversation switching:
    - Click different conversations in sidebar
@@ -410,6 +438,7 @@ curl http://localhost:8000/health
    - Verify other conversations unaffected
 
 **Expected Result:**
+
 - ✅ Can switch between conversations smoothly
 - ✅ Messages load correctly for each conversation
 - ✅ New conversations created successfully
@@ -426,6 +455,7 @@ curl http://localhost:8000/health
 **Objective:** Verify backend authentication endpoints work correctly
 
 **Register:**
+
 ```bash
 curl -X POST http://localhost:8000/api/v1/auth/register \
   -H "Content-Type: application/json" \
@@ -440,6 +470,7 @@ curl -X POST http://localhost:8000/api/v1/auth/register \
 **Expected:** Returns 201 with user object
 
 **Login:**
+
 ```bash
 curl -X POST http://localhost:8000/api/v1/auth/login \
   -H "Content-Type: application/json" \
@@ -456,6 +487,7 @@ curl -X POST http://localhost:8000/api/v1/auth/login \
 ### Test 5.2: Protected Endpoints
 
 **Get User Profile:**
+
 ```bash
 TOKEN="<your-access-token-from-login>"
 curl http://localhost:8000/api/v1/auth/me \
@@ -465,6 +497,7 @@ curl http://localhost:8000/api/v1/auth/me \
 **Expected:** Returns user information
 
 **Get Conversations:**
+
 ```bash
 curl http://localhost:8000/api/v1/chat/conversations \
   -H "Authorization: Bearer $TOKEN"
@@ -479,6 +512,7 @@ curl http://localhost:8000/api/v1/chat/conversations \
 Use this checklist to track your testing progress:
 
 ### Authentication
+
 - [ ] User registration works
 - [ ] User login works
 - [ ] Invalid credentials rejected
@@ -486,6 +520,7 @@ Use this checklist to track your testing progress:
 - [ ] Logout works correctly
 
 ### Chat Functionality
+
 - [ ] Can send messages to AI
 - [ ] AI responds with relevant answers
 - [ ] Multi-turn conversations work
@@ -494,6 +529,7 @@ Use this checklist to track your testing progress:
 - [ ] Streaming responses work
 
 ### History & Persistence
+
 - [ ] Conversations saved during session
 - [ ] History persists after logout
 - [ ] History persists after system restart
@@ -501,12 +537,14 @@ Use this checklist to track your testing progress:
 - [ ] Can continue previous conversations
 
 ### Full Workflow
+
 - [ ] Complete signup → chat → logout → login workflow works
 - [ ] Conversation switching works
 - [ ] Real-time updates work
 - [ ] No data loss at any point
 
 ### API Testing
+
 - [ ] Authentication endpoints work
 - [ ] Protected endpoints require tokens
 - [ ] API documentation accessible
@@ -557,6 +595,7 @@ Critical Issues: ___________
 ## 🐛 Reporting Issues
 
 If any test fails, document:
+
 1. Test case number and name
 2. Steps to reproduce
 3. Expected result
