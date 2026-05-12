@@ -1,6 +1,7 @@
 # 🌟 PulsarChat - AI-Powered Conversational Platform
 
 ## Project Overview
+
 **PulsarChat** is a modern, production-ready LLM-powered chatbot system with user authentication, persistent chat history, and seamless Docker deployment. Built with cutting-edge technology stack for scalability and performance.
 
 ---
@@ -8,6 +9,7 @@
 ## 🎯 Core Features
 
 ### 1. Authentication & User Management
+
 - **JWT-based authentication** with secure token management
 - User registration and login
 - Password hashing using bcrypt
@@ -15,6 +17,7 @@
 - Protected routes and middleware
 
 ### 2. AI Chat Interface
+
 - Real-time chat interface with streaming responses
 - Integration with open-source lightweight LLM (Ollama + Llama 3.2/Phi-3)
 - Context-aware conversations
@@ -22,6 +25,7 @@
 - Loading states and error handling
 
 ### 3. Chat History Management
+
 - Persistent storage of all conversations per user
 - Conversation threads and sessions
 - Search and filter chat history
@@ -30,6 +34,7 @@
 - Timestamp tracking
 
 ### 4. Additional Features
+
 - User profile management
 - Dark/Light theme toggle
 - Responsive design (mobile-first)
@@ -42,6 +47,7 @@
 ## 🏗️ Technology Stack
 
 ### Frontend
+
 - **Framework**: Next.js 14 (React 18) with TypeScript
 - **Styling**: Tailwind CSS + shadcn/ui components
 - **State Management**: Zustand or Redux Toolkit
@@ -51,6 +57,7 @@
 - **Icons**: Lucide React
 
 ### Backend
+
 - **Framework**: FastAPI (Python 3.11+)
 - **Authentication**: JWT with python-jose
 - **Password Hashing**: passlib with bcrypt
@@ -60,13 +67,15 @@
 - **CORS**: fastapi-cors-middleware
 
 ### Database
+
 - **Primary DB**: PostgreSQL 16 (production-ready)
 - **Caching**: Redis 7 (session management, rate limiting)
 - **Vector Store**: pgvector extension (optional for semantic search)
 
 ### AI/LLM Integration
+
 - **LLM Server**: Ollama (serves local models)
-- **Models**: 
+- **Models**:
   - Llama 3.2 (3B parameters) - Balanced performance
   - Phi-3 Mini (3.8B) - Fast inference
   - Mistral 7B - High quality responses
@@ -74,6 +83,7 @@
 - **Streaming**: Server-Sent Events (SSE)
 
 ### DevOps & Deployment
+
 - **Containerization**: Docker + Docker Compose
 - **Reverse Proxy**: Nginx (production setup)
 - **Environment Management**: docker-compose with .env files
@@ -193,6 +203,7 @@ pulsarchat/
 ### 1. Database Schema
 
 #### Users Table
+
 ```sql
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
@@ -211,6 +222,7 @@ CREATE INDEX idx_users_username ON users(username);
 ```
 
 #### Conversations Table
+
 ```sql
 CREATE TABLE conversations (
     id SERIAL PRIMARY KEY,
@@ -226,6 +238,7 @@ CREATE INDEX idx_conversations_created_at ON conversations(created_at DESC);
 ```
 
 #### Messages Table
+
 ```sql
 CREATE TABLE messages (
     id SERIAL PRIMARY KEY,
@@ -245,6 +258,7 @@ CREATE INDEX idx_messages_created_at ON messages(created_at);
 ### 2. Authentication Flow
 
 #### Registration Flow
+
 1. User submits username, email, password
 2. Backend validates input (Pydantic)
 3. Check if email/username already exists
@@ -253,6 +267,7 @@ CREATE INDEX idx_messages_created_at ON messages(created_at);
 6. Return success response (no auto-login)
 
 #### Login Flow
+
 1. User submits credentials (email + password)
 2. Backend validates input
 3. Retrieve user from database by email
@@ -262,6 +277,7 @@ CREATE INDEX idx_messages_created_at ON messages(created_at);
 7. Return tokens + user info
 
 #### Token Refresh Flow
+
 1. Client sends refresh token
 2. Backend validates refresh token
 3. Generate new access token
@@ -270,6 +286,7 @@ CREATE INDEX idx_messages_created_at ON messages(created_at);
 ### 3. Chat Implementation
 
 #### Message Flow
+
 ```
 User Input → Frontend Validation → API Request → Backend Processing
      ↓
@@ -281,6 +298,7 @@ Return Response to Frontend → Update UI → Store in Local State
 ```
 
 #### Streaming Response (SSE)
+
 ```python
 # Backend endpoint example
 @router.post("/chat/stream")
@@ -293,23 +311,24 @@ async def stream_chat(
         # Save user message
         conversation = get_or_create_conversation(db, user.id, request.conversation_id)
         user_message = save_message(db, conversation.id, "user", request.message)
-        
+
         # Stream from Ollama
         full_response = ""
         async for chunk in llm_service.stream_chat(request.message, conversation):
             full_response += chunk
             yield f"data: {json.dumps({'chunk': chunk})}\n\n"
-        
+
         # Save assistant message
         save_message(db, conversation.id, "assistant", full_response)
         yield f"data: {json.dumps({'done': True})}\n\n"
-    
+
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 ```
 
 ### 4. LLM Integration (Ollama)
 
 #### Setup
+
 ```python
 from langchain_community.llms import Ollama
 from langchain.chains import ConversationChain
@@ -322,7 +341,7 @@ class LLMService:
             model="llama3.2:3b",
             temperature=0.7
         )
-    
+
     async def stream_chat(self, message: str, context: list):
         # Build context from previous messages
         memory = ConversationBufferMemory()
@@ -331,7 +350,7 @@ class LLMService:
                 memory.chat_memory.add_user_message(msg.content)
             elif msg.role == "assistant":
                 memory.chat_memory.add_ai_message(msg.content)
-        
+
         # Stream response
         async for chunk in self.llm.astream(message):
             yield chunk
@@ -340,6 +359,7 @@ class LLMService:
 ### 5. Frontend Implementation
 
 #### Chat Interface Component
+
 ```typescript
 // components/chat/ChatInterface.tsx
 'use client';
@@ -354,14 +374,14 @@ export default function ChatInterface() {
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const { user } = useAuth();
-  
+
   const handleSendMessage = async (content: string) => {
     // Add user message optimistically
     const userMessage = { role: 'user', content, timestamp: new Date() };
     setMessages(prev => [...prev, userMessage]);
-    
+
     setIsStreaming(true);
-    
+
     // Stream assistant response
     const response = await fetch('/api/chat/stream', {
       method: 'POST',
@@ -371,18 +391,18 @@ export default function ChatInterface() {
       },
       body: JSON.stringify({ message: content })
     });
-    
+
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let assistantMessage = '';
-    
+
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      
+
       const chunk = decoder.decode(value);
       const lines = chunk.split('\n');
-      
+
       for (const line of lines) {
         if (line.startsWith('data: ')) {
           const data = JSON.parse(line.slice(6));
@@ -406,10 +426,10 @@ export default function ChatInterface() {
         }
       }
     }
-    
+
     setIsStreaming(false);
   };
-  
+
   return (
     <div className="flex flex-col h-screen">
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -428,8 +448,9 @@ export default function ChatInterface() {
 ## 🐳 Docker Configuration
 
 ### docker-compose.yml
+
 ```yaml
-version: '3.9'
+version: "3.9"
 
 services:
   # PostgreSQL Database
@@ -486,7 +507,7 @@ services:
           devices:
             - driver: nvidia
               count: 1
-              capabilities: [gpu]  # Optional: GPU support
+              capabilities: [gpu] # Optional: GPU support
     networks:
       - pulsarchat_network
     healthcheck:
@@ -576,6 +597,7 @@ networks:
 ```
 
 ### Backend Dockerfile
+
 ```dockerfile
 # backend/Dockerfile
 FROM python:3.11-slim
@@ -612,6 +634,7 @@ CMD alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 ### Frontend Dockerfile
+
 ```dockerfile
 # frontend/Dockerfile
 FROM node:20-alpine
@@ -641,6 +664,7 @@ CMD ["npm", "run", "dev"]
 ## 🚀 Quick Start Guide
 
 ### Prerequisites
+
 - Docker Desktop (Windows/Mac) or Docker Engine + Docker Compose (Linux)
 - At least 8GB RAM (16GB recommended for LLM models)
 - 10GB free disk space
@@ -648,12 +672,14 @@ CMD ["npm", "run", "dev"]
 ### Installation Steps
 
 #### 1. Clone or Create Project Structure
+
 ```bash
 mkdir pulsarchat
 cd pulsarchat
 ```
 
 #### 2. Create Environment File
+
 ```bash
 # Create .env file
 cat > .env << EOF
@@ -678,6 +704,7 @@ EOF
 ```
 
 #### 3. Start All Services
+
 ```bash
 # Start all containers
 docker-compose up -d
@@ -690,6 +717,7 @@ docker-compose ps
 ```
 
 #### 4. Download LLM Model (One-time setup)
+
 ```bash
 # Pull Llama 3.2 3B model (lightweight, ~2GB)
 docker exec -it pulsarchat_ollama ollama pull llama3.2:3b
@@ -702,6 +730,7 @@ docker exec -it pulsarchat_ollama ollama pull mistral:7b
 ```
 
 #### 5. Initialize Database
+
 ```bash
 # Run migrations
 docker exec -it pulsarchat_backend alembic upgrade head
@@ -711,12 +740,14 @@ docker exec -it pulsarchat_backend python scripts/create_admin.py
 ```
 
 #### 6. Access Application
+
 - **Frontend**: http://localhost:3000
 - **Backend API**: http://localhost:8000
 - **API Docs**: http://localhost:8000/docs
 - **Ollama**: http://localhost:11434
 
 ### Common Docker Commands
+
 ```bash
 # Stop all services
 docker-compose down
@@ -742,6 +773,7 @@ docker-compose restart backend
 ## 📋 API Endpoints
 
 ### Authentication
+
 - `POST /api/v1/auth/register` - Register new user
 - `POST /api/v1/auth/login` - Login user
 - `POST /api/v1/auth/refresh` - Refresh access token
@@ -749,6 +781,7 @@ docker-compose restart backend
 - `GET /api/v1/auth/me` - Get current user
 
 ### Chat
+
 - `POST /api/v1/chat/message` - Send message (sync)
 - `POST /api/v1/chat/stream` - Send message (streaming)
 - `GET /api/v1/chat/conversations` - List user conversations
@@ -756,12 +789,14 @@ docker-compose restart backend
 - `DELETE /api/v1/chat/conversations/{id}` - Delete conversation
 
 ### History
+
 - `GET /api/v1/history/conversations/{id}/messages` - Get conversation messages
 - `GET /api/v1/history/search` - Search messages
 - `GET /api/v1/history/export/{id}` - Export conversation
 - `DELETE /api/v1/history/messages/{id}` - Delete message
 
 ### User
+
 - `GET /api/v1/users/profile` - Get user profile
 - `PUT /api/v1/users/profile` - Update profile
 - `PUT /api/v1/users/password` - Change password
@@ -797,6 +832,7 @@ docker-compose restart backend
 ## 🧪 Testing Strategy
 
 ### Backend Tests
+
 ```bash
 # Run pytest
 docker exec -it pulsarchat_backend pytest
@@ -806,6 +842,7 @@ docker exec -it pulsarchat_backend pytest --cov=app tests/
 ```
 
 ### Frontend Tests
+
 ```bash
 # Run Jest tests
 docker exec -it pulsarchat_frontend npm test
@@ -831,17 +868,20 @@ docker exec -it pulsarchat_frontend npm run test:e2e
 ## 🚢 Production Deployment
 
 ### Option 1: Docker Swarm
+
 ```bash
 docker swarm init
 docker stack deploy -c docker-compose.prod.yml pulsarchat
 ```
 
 ### Option 2: Kubernetes
+
 ```bash
 kubectl apply -f k8s/
 ```
 
 ### Option 3: Cloud Platforms
+
 - **AWS**: ECS + RDS + ElastiCache
 - **Google Cloud**: Cloud Run + Cloud SQL
 - **Azure**: Container Instances + PostgreSQL
@@ -876,6 +916,7 @@ kubectl apply -f k8s/
 ## 📚 Dependencies
 
 ### Backend (requirements.txt)
+
 ```txt
 fastapi==0.109.0
 uvicorn[standard]==0.27.0
@@ -895,6 +936,7 @@ loguru==0.7.2
 ```
 
 ### Frontend (package.json)
+
 ```json
 {
   "dependencies": {
@@ -978,7 +1020,7 @@ docker-compose up -d --build
 ✅ Backend API is documented and testable  
 ✅ LLM responses are streamed in real-time  
 ✅ Authentication is secure (JWT + bcrypt)  
-✅ Database is persistent across restarts  
+✅ Database is persistent across restarts
 
 ---
 
