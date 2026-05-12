@@ -32,6 +32,11 @@ export default function RegisterPage() {
       return;
     }
 
+    if (password.length > 72) {
+      setValidationError("Password cannot exceed 72 characters");
+      return;
+    }
+
     try {
       await register(username, email, password, fullName || undefined);
       router.push("/login");
@@ -55,7 +60,9 @@ export default function RegisterPage() {
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {(error || validationError) && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-              {error || validationError}
+              {typeof (error || validationError) === "string"
+                ? error || validationError
+                : "An error occurred"}
             </div>
           )}
 
@@ -130,10 +137,12 @@ export default function RegisterPage() {
                 type="password"
                 autoComplete="new-password"
                 required
+                minLength={6}
+                maxLength={72}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Create a password (min 6 characters)"
+                placeholder="Create a password (6-72 characters)"
               />
             </div>
 
@@ -150,6 +159,8 @@ export default function RegisterPage() {
                 type="password"
                 autoComplete="new-password"
                 required
+                minLength={6}
+                maxLength={72}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"

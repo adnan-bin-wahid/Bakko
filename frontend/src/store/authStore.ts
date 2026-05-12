@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { apiClient } from "@/lib/api";
+import { extractErrorMessage } from "@/lib/errorHandler";
 
 interface User {
   id: number;
@@ -43,10 +44,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       const user = await apiClient.getCurrentUser();
       set({ user, isAuthenticated: true, isLoading: false });
     } catch (error: any) {
-      set({
-        error: error.response?.data?.detail || "Login failed",
-        isLoading: false,
-      });
+      const errorMessage = extractErrorMessage(error, "Login failed");
+      set({ error: errorMessage, isLoading: false });
       throw error;
     }
   },
@@ -62,10 +61,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       await apiClient.register(username, email, password, fullName);
       set({ isLoading: false });
     } catch (error: any) {
-      set({
-        error: error.response?.data?.detail || "Registration failed",
-        isLoading: false,
-      });
+      const errorMessage = extractErrorMessage(error, "Registration failed");
+      set({ error: errorMessage, isLoading: false });
       throw error;
     }
   },

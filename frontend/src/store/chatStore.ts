@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { apiClient } from "@/lib/api";
+import { extractErrorMessage } from "@/lib/errorHandler";
 
 interface Message {
   id?: number;
@@ -51,7 +52,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const conversations = await apiClient.getConversations();
       set({ conversations, isLoading: false });
     } catch (error: any) {
-      set({ error: error.message, isLoading: false });
+      set({
+        error: extractErrorMessage(error, "Failed to load conversations"),
+        isLoading: false,
+      });
     }
   },
 
@@ -65,7 +69,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
         isLoading: false,
       });
     } catch (error: any) {
-      set({ error: error.message, isLoading: false });
+      set({
+        error: extractErrorMessage(error, "Failed to load messages"),
+        isLoading: false,
+      });
     }
   },
 
@@ -89,7 +96,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
       // Reload conversations to update message count
       get().loadConversations();
     } catch (error: any) {
-      set({ error: error.message, isLoading: false });
+      set({
+        error: extractErrorMessage(error, "Failed to send message"),
+        isLoading: false,
+      });
       // Remove optimistically added message on error
       set((state) => ({
         messages: state.messages.slice(0, -1),
@@ -184,7 +194,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
       // Reload conversations
       get().loadConversations();
     } catch (error: any) {
-      set({ error: error.message, isStreaming: false });
+      set({
+        error: extractErrorMessage(error, "Failed to stream message"),
+        isStreaming: false,
+      });
       // Remove user message on error
       set((state) => ({
         messages: state.messages.slice(0, -1),
@@ -201,7 +214,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
         messages: [],
       }));
     } catch (error: any) {
-      set({ error: error.message });
+      set({
+        error: extractErrorMessage(error, "Failed to create conversation"),
+      });
     }
   },
 
@@ -220,7 +235,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
           state.currentConversationId === conversationId ? [] : state.messages,
       }));
     } catch (error: any) {
-      set({ error: error.message });
+      set({
+        error: extractErrorMessage(error, "Failed to delete conversation"),
+      });
     }
   },
 
